@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>حاسبة التقسيط - حل مشاكل #12</title>
+<style>
+  :root{
+    --bg:#0A0E13; --card:#121A23; --card2:#0F161E; --line:#23303D;
+    --txt:#F3F7FB; --dim:#8FA4B8; --red:#FF3B30; --redsoft:#2A1210; --grn:#22C55E;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg)}
+  body{
+    color:var(--txt);
+    font-family:'Noto Sans Arabic','Segoe UI',Tahoma,Arial,sans-serif;
+    min-height:100vh; display:flex; justify-content:center;
+  }
+  .app{width:100%;max-width:1080px;padding:2.2vmin 4.6vmin 3vmin;display:flex;flex-direction:column;gap:1.6vmin}
+  /* header */
+  .top{display:flex;align-items:center;justify-content:space-between;padding-bottom:.4vmin}
+  .brand{font-family:'DejaVu Sans','Segoe UI',Arial,sans-serif;font-weight:700;letter-spacing:.34vmin;
+    font-size:2.5vmin;color:#6E859B}
+  .badge{font-size:2.5vmin;font-weight:700;color:#0A0E13;background:#FFD400;border-radius:999px;padding:.55vmin 1.7vmin}
+  /* title */
+  .head{text-align:center;padding:.6vmin 0 0}
+  h1{margin:0;font-size:6.4vmin;line-height:1.15;font-weight:900;letter-spacing:-.06vmin}
+  .sub{margin:.7vmin 0 0;font-size:3.1vmin;color:var(--dim);font-weight:600}
+  /* result card */
+  .result{background:linear-gradient(180deg,#141D27 0%,#0F161E 100%);border:1px solid var(--line);
+    border-radius:3.2vmin;padding:2.6vmin 3vmin 2.4vmin;display:flex;flex-direction:column;align-items:center;gap:1.1vmin}
+  .lbl{font-size:3.2vmin;color:var(--dim);font-weight:700}
+  .total{display:flex;align-items:baseline;gap:1.2vmin;direction:ltr;font-variant-numeric:tabular-nums}
+  .total #total{font-size:15.5vmin;font-weight:900;line-height:.98;letter-spacing:-.5vmin}
+  .total .cur{font-size:4vmin;font-weight:800;color:var(--dim)}
+  .chips{display:flex;gap:1.4vmin;flex-wrap:wrap;justify-content:center;margin-top:.4vmin}
+  .chip{background:var(--redsoft);color:#FF8A80;border:1px solid #4A1D18;border-radius:999px;
+    padding:.9vmin 2.2vmin;font-size:3.2vmin;font-weight:800;display:flex;align-items:center;gap:.9vmin;
+    font-variant-numeric:tabular-nums}
+  .chip b{color:var(--red);font-size:3.6vmin}
+  .chip.ok{background:#0F2418;border-color:#1C4730;color:#86EFAC}
+  .chip.ok b{color:var(--grn)}
+  /* bars */
+  .bars{width:100%;display:flex;flex-direction:column;gap:1.1vmin;margin-top:1.4vmin}
+  .barrow{display:flex;align-items:center;gap:1.4vmin}
+  .barrow span{font-size:2.9vmin;color:var(--dim);font-weight:800;width:9vmin;text-align:left}
+  .track{flex:1;height:3.6vmin;background:#0A1119;border-radius:999px;overflow:hidden;display:flex;border:1px solid #1A2430}
+  .fill{height:100%;transition:none}
+  .fill.cash{background:#3D4E60}
+  .fill.extra{background:var(--red)}
+  .barrow em{font-size:2.9vmin;font-weight:800;font-style:normal;width:17vmin;text-align:left;direction:ltr;font-variant-numeric:tabular-nums}
+  /* inputs */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:1.4vmin}
+  label{background:var(--card);border:1px solid var(--line);border-radius:2.4vmin;padding:1.5vmin 2vmin;
+    display:flex;flex-direction:column;gap:.5vmin}
+  label .fl{font-size:2.7vmin;color:var(--dim);font-weight:700}
+  input[type=number]{
+    background:transparent;border:0;outline:none;color:var(--txt);font-family:inherit;
+    font-size:4.6vmin;font-weight:900;width:100%;padding:0;direction:ltr;text-align:left;
+    font-variant-numeric:tabular-nums;
+  }
+  input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  label.focus{border-color:#3B82F6;box-shadow:0 0 0 .4vmin rgba(59,130,246,.25)}
+  /* slider */
+  .sl{background:var(--card);border:1px solid var(--line);border-radius:2.4vmin;padding:1.4vmin 2vmin 1.8vmin}
+  .sl .row{display:flex;justify-content:space-between;align-items:center;margin-bottom:.8vmin}
+  .sl .row .fl{font-size:2.7vmin;color:var(--dim);font-weight:700}
+  .sl .row .val{font-size:3.4vmin;font-weight:900;color:#FFD400}
+  input[type=range]{-webkit-appearance:none;width:100%;height:2.2vmin;background:#0A1119;border-radius:999px;outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:4.4vmin;height:4.4vmin;border-radius:50%;
+    background:#FFD400;border:.6vmin solid #0A0E13;box-shadow:0 0 0 .3vmin #FFD400}
+  .foot{text-align:center;font-size:2.6vmin;color:#5F7488;font-weight:700;padding-top:.6vmin}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="brand">DIGITAL SHIFT</div>
+    <div class="badge">حل مشاكل #١٢</div>
+  </div>
+
+  <div class="head">
+    <h1>حاسبة التقسيط</h1>
+    <p class="sub">اكتب سعر الكاش والقسط، وشوف بتدفع كام في الآخر</p>
+  </div>
+
+  <section class="result">
+    <div class="lbl">الإجمالي اللي هتدفعه</div>
+    <div class="total"><span id="total">36,000</span><span class="cur">ج.م</span></div>
+    <div class="chips">
+      <div class="chip" id="incChip">زيادة عن الكاش <b id="inc">12,000</b> ج</div>
+      <div class="chip" id="pctChip" dir="ltr"><b id="pct">50</b>%</div>
+    </div>
+    <div class="bars">
+      <div class="barrow"><span>كاش</span><div class="track"><i class="fill cash" id="barCash"></i></div><em id="cashVal">24,000</em></div>
+      <div class="barrow"><span>تقسيط</span><div class="track"><i class="fill cash" id="barCashPart"></i><i class="fill extra" id="barExtra"></i></div><em id="totalVal">36,000</em></div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <label><span class="fl">سعر الكاش (ج.م)</span><input id="cash" type="number" inputmode="numeric" min="0" step="100" value="24000"></label>
+    <label><span class="fl">المقدم (ج.م)</span><input id="down" type="number" inputmode="numeric" min="0" step="100" value="0"></label>
+    <label><span class="fl">القسط الشهري (ج.م)</span><input id="monthly" type="number" inputmode="numeric" min="0" step="50" value="1500"></label>
+    <label><span class="fl">عدد الشهور</span><input id="monthsNum" type="number" inputmode="numeric" min="1" max="120" step="1" value="24"></label>
+  </div>
+
+  <div class="sl">
+    <div class="row"><span class="fl">اسحب عدد الشهور</span><span class="val" id="monthsVal">24 شهر</span></div>
+    <input id="months" type="range" min="6" max="48" step="1" value="24">
+  </div>
+
+  <div class="foot">ملف واحد، بيشتغل من غير نت. احفظه على جهازك وافتحه من المتصفح.</div>
+</div>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var cash=$('cash'), down=$('down'), monthly=$('monthly'), monthsNum=$('monthsNum'), months=$('months');
+  var fmt = function(n){ return new Intl.NumberFormat('en-US').format(Math.round(n)); };
+  var num = function(el){ var v = parseFloat(el.value); return isNaN(v)||v<0 ? 0 : v; };
+
+  function calc(){
+    var c = num(cash), d = num(down), m = num(monthly), n = Math.max(1, Math.round(num(monthsNum)));
+    var total = d + m*n;
+    var extra = total - c;
+    var pct = c > 0 ? (extra / c * 100) : 0;
+    var scale = Math.max(c, total, 1);
+
+    $('total').textContent = fmt(total);
+    $('cashVal').textContent = fmt(c);
+    $('totalVal').textContent = fmt(total);
+    $('inc').textContent = fmt(Math.abs(extra));
+    $('pct').textContent = Math.abs(Math.round(pct));
+
+    var chip = $('incChip'), pctChip = $('pctChip');
+    if (extra > 0.5){
+      chip.className = 'chip'; chip.firstChild.nodeValue = 'زيادة عن الكاش ';
+      pctChip.className = 'chip';
+    } else if (extra < -0.5){
+      chip.className = 'chip ok'; chip.firstChild.nodeValue = 'أرخص من الكاش ';
+      pctChip.className = 'chip ok';
+    } else {
+      chip.className = 'chip ok'; chip.firstChild.nodeValue = 'زيادة عن الكاش ';
+      pctChip.className = 'chip ok';
+    }
+
+    var cashPct = Math.min(100, c/scale*100);
+    var extraPct = Math.min(100-cashPct, Math.max(0, extra)/scale*100);
+    $('barCash').style.width = cashPct + '%';
+    $('barCashPart').style.width = cashPct + '%';
+    $('barExtra').style.width = extraPct + '%';
+    $('monthsVal').textContent = n + ' شهر';
+    if (String(months.value) !== String(n)) months.value = n;
+  }
+
+  cash.addEventListener('input', calc);
+  down.addEventListener('input', calc);
+  monthly.addEventListener('input', calc);
+  monthsNum.addEventListener('input', calc);
+  months.addEventListener('input', function(){ monthsNum.value = months.value; calc(); });
+
+  document.querySelectorAll('label').forEach(function(l){
+    var inp = l.querySelector('input');
+    inp.addEventListener('focus', function(){ l.classList.add('focus'); });
+    inp.addEventListener('blur', function(){ l.classList.remove('focus'); });
+  });
+
+  calc();
+})();
+</script>
+</body>
+</html>

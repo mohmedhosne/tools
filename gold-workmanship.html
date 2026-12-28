@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حاسبة المصنعية — حل مشاكل #13</title>
+<style>
+  :root{
+    --bg:#0b0d12; --card:#14171f; --card2:#10131a; --line:#242a3a;
+    --gold:#e8b64c; --gold2:#f7d68b; --txt:#f2f4f8; --mut:#9aa3b5;
+    --green:#37d67a; --red:#ff5c5c;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
+    font-family:"Noto Sans Arabic","Segoe UI",system-ui,sans-serif}
+  body{min-height:100vh;padding:18px 14px 40px;
+    background:
+      radial-gradient(900px 420px at 50% -160px, rgba(232,182,76,.18), transparent 70%),
+      var(--bg);}
+  .wrap{max-width:560px;margin:0 auto}
+  .brand{font-family:"Noto Kufi Arabic",sans-serif;font-weight:700;font-size:12px;
+    letter-spacing:3px;color:var(--gold);text-align:center;opacity:.85}
+  h1{font-family:"Noto Kufi Arabic",sans-serif;font-weight:800;font-size:30px;
+    line-height:1.25;margin:8px 0 6px;text-align:center}
+  h1 span{color:var(--gold)}
+  .sub{text-align:center;color:var(--mut);font-size:14px;margin:0 0 18px;line-height:1.6}
+  .card{background:linear-gradient(180deg,var(--card),var(--card2));
+    border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+  .lbl{font-size:15px;font-weight:700;margin:0 0 7px;display:block}
+  .hint{font-size:12.5px;color:var(--mut);line-height:1.55;margin:6px 0 0}
+  .field{margin-bottom:14px}
+  .field:last-child{margin-bottom:0}
+  .inp{position:relative}
+  .inp input{width:100%;background:#0a0c11;border:1px solid #2b3245;color:var(--txt);
+    border-radius:12px;padding:14px 62px 14px 14px;font-size:22px;font-weight:700;
+    font-family:inherit;direction:ltr;text-align:left;outline:none}
+  .inp input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(232,182,76,.15)}
+  .inp.wide input{padding-left:150px}
+  .inp .unit{position:absolute;left:14px;top:50%;transform:translateY(-50%);
+    color:var(--mut);font-size:13px;pointer-events:none;direction:ltr}
+  .seg{display:flex;gap:8px}
+  .seg button{flex:1;background:#0a0c11;border:1px solid #2b3245;color:var(--mut);
+    border-radius:12px;padding:11px 0;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer}
+  .seg button.on{background:rgba(232,182,76,.14);border-color:var(--gold);color:var(--gold2)}
+  .mkout{margin-top:8px;background:rgba(232,182,76,.08);border:1px dashed rgba(232,182,76,.45);
+    border-radius:12px;padding:10px 12px;font-size:14px;color:var(--gold2);font-weight:700;
+    line-height:1.5;display:none}
+  .mkout.show{display:block}
+  .res{background:linear-gradient(180deg,#171b25,#0f1219);border:1px solid rgba(232,182,76,.35)}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:11px 4px;border-bottom:1px dashed #232a3a;font-size:16px}
+  .row:last-child{border-bottom:0}
+  .row .k{color:#cfd6e4;font-weight:600}
+  .row .v{font-weight:800;font-size:20px;direction:ltr}
+  .row.mk .v{color:var(--gold2)}
+  .row.tot{padding-top:14px;margin-top:2px;border-top:2px solid rgba(232,182,76,.35);border-bottom:0}
+  .row.tot .k{font-size:18px;font-weight:800;color:#fff}
+  .row.tot .v{font-size:34px;color:var(--gold)}
+  .badge{margin-top:12px;background:rgba(255,92,92,.10);border:1px solid rgba(255,92,92,.45);
+    color:#ffb4b4;border-radius:12px;padding:11px 12px;font-size:14.5px;font-weight:700;
+    line-height:1.6;text-align:center}
+  .badge b{color:#fff}
+  .badge.ok{background:rgba(55,214,122,.10);border-color:rgba(55,214,122,.45);color:#b6f5cf}
+  .btns{display:flex;gap:10px;margin:4px 0 16px}
+  .btns button{flex:1;font-family:inherit;font-size:15px;font-weight:800;padding:13px 0;
+    border-radius:14px;cursor:pointer;border:1px solid #2b3245;background:#141821;color:#cfd6e4}
+  .btns button.primary{background:linear-gradient(180deg,#f0c264,#d9a233);color:#1a1206;border-color:#f0c264}
+  .note{font-size:12.5px;color:var(--mut);line-height:1.7;text-align:center;margin:14px 0 0}
+  .tag{display:inline-block;font-family:"Noto Kufi Arabic",sans-serif;font-size:11px;
+    font-weight:700;color:var(--gold);border:1px solid rgba(232,182,76,.4);
+    border-radius:999px;padding:4px 10px;letter-spacing:1px}
+  .foot{text-align:center;margin-top:18px}
+  /* video-only highlight */
+  .hl{box-shadow:0 0 0 3px rgba(232,182,76,.9), 0 0 34px rgba(232,182,76,.35);
+    border-radius:10px;background:rgba(232,182,76,.10);transition:none}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+
+  <div class="brand">DIGITAL SHIFT</div>
+  <h1>حاسبة <span>المصنعية</span></h1>
+  <p class="sub">اكتب أرقام فاتورة الذهب، واعرف المصنعية والرسوم لوحدها قد إيه، والإجمالي كام.</p>
+
+  <div class="card">
+    <div class="field">
+      <label class="lbl">العيار</label>
+      <div class="seg" id="seg">
+        <button type="button" data-k="18">18</button>
+        <button type="button" data-k="21" class="on">21</button>
+        <button type="button" data-k="24">24</button>
+      </div>
+      <p class="hint">العيار للتوضيح بس. الحساب كله على سعر الجرام اللي انت بتكتبه لنفس العيار.</p>
+    </div>
+
+    <div class="field">
+      <label class="lbl">الوزن</label>
+      <div class="inp"><input id="w" inputmode="decimal" placeholder="0"><span class="unit">جرام</span></div>
+    </div>
+
+    <div class="field">
+      <label class="lbl">سعر الجرام كاش لنفس العيار</label>
+      <div class="inp"><input id="price" inputmode="decimal" placeholder="0"><span class="unit">جنيه</span></div>
+      <p class="hint">السعر اللي المحل بيبيع بيه الجرام كاش لنفس العيار. الحاسبة مش بتجيب أسعار لحظية.</p>
+    </div>
+
+    <div class="field">
+      <label class="lbl">المصنعية (جنيه لكل جرام)</label>
+      <div class="inp wide"><input id="mk" inputmode="decimal" placeholder="0"><span class="unit">جنيه/جرام</span></div>
+      <div class="mkout" id="mkout"></div>
+    </div>
+
+    <div class="field">
+      <label class="lbl">رسوم تانية (دمغة / ضريبة / غيرها)</label>
+      <div class="inp"><input id="fees" inputmode="decimal" placeholder="0"><span class="unit">جنيه</span></div>
+      <p class="hint">أي مبلغ في الفاتورة مش مصنعية. سيبه فاضي لو مفيش.</p>
+    </div>
+  </div>
+
+  <div class="card res" id="resCard">
+    <div class="row" id="rowMetal"><span class="k">قيمة المعدن</span><span class="v" id="outMetal">—</span></div>
+    <div class="row mk" id="rowMk"><span class="k">المصنعية</span><span class="v" id="outMk">—</span></div>
+    <div class="row" id="rowFees"><span class="k">رسوم تانية</span><span class="v" id="outFees">—</span></div>
+    <div class="row tot" id="rowTot"><span class="k">الإجمالي</span><span class="v" id="outTot">—</span></div>
+    <div class="badge" id="badge">اكتب الوزن والسعر والمصنعية، والنتيجة تظهر هنا.</div>
+  </div>
+
+  <div class="btns">
+    <button type="button" class="primary" id="btnEg">املا مثال</button>
+    <button type="button" id="btnClr">مسح</button>
+  </div>
+
+  <p class="note">الحاسبة بتشتغل بأرقامك انت بس، من غير إنترنت ومفيش أي سعر لحظي.<br>
+  الأرقام في المثال توضيحية ومعلّمة «مثال».</p>
+  <div class="foot"><span class="tag">حل مشاكل #13</span></div>
+</div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var w=$('w'), price=$('price'), mk=$('mk'), fees=$('fees');
+  var outMetal=$('outMetal'), outMk=$('outMk'), outFees=$('outFees'), outTot=$('outTot');
+  var badge=$('badge'), mkout=$('mkout'), seg=$('seg');
+  var karat='21';
+
+  function num(el){var v=parseFloat(String(el.value).replace(/[^\d.]/g,''));return isFinite(v)?v:0;}
+  function fmt(n){return n.toLocaleString('en-US',{maximumFractionDigits:2});}
+
+  function calc(){
+    var g=num(w), p=num(price), m=num(mk), f=num(fees);
+    var metal=g*p, making=g*m, total=metal+making+f;
+    var has= g>0 && p>0;
+    outMetal.textContent = has? fmt(metal):'—';
+    outMk.textContent    = (g>0&&m>0)? fmt(making):'—';
+    outFees.textContent  = f>0? fmt(f):'—';
+    outTot.textContent   = has? fmt(total):'—';
+    if(g>0&&m>0){
+      mkout.className='mkout show';
+      mkout.textContent='مصنعية '+fmt(m)+' جنيه لكل جرام × '+fmt(g)+' جرام = '+fmt(making)+' جنيه';
+    } else { mkout.className='mkout'; mkout.textContent=''; }
+    if(has && (making>0||f>0)){
+      var extra=making+f, pct=extra/metal*100;
+      badge.className='badge';
+      badge.innerHTML='المصنعية والرسوم لوحدها <b>'+fmt(extra)+' جنيه</b> = <b>'+pct.toFixed(1)+'%</b> فوق قيمة الذهب ('+fmt(metal)+')';
+    } else {
+      badge.className='badge';
+      badge.textContent='اكتب الوزن والسعر والمصنعية، والنتيجة تظهر هنا.';
+    }
+    return {metal:metal,making:making,fees:f,total:total};
+  }
+
+  [w,price,mk,fees].forEach(function(el){el.addEventListener('input',calc)});
+  seg.addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b)return;
+    karat=b.getAttribute('data-k');
+    [].forEach.call(seg.children,function(x){x.classList.toggle('on',x===b)});
+  });
+  $('btnEg').addEventListener('click',function(){
+    w.value='5'; price.value='4800'; mk.value='200'; fees.value='1150';
+    calc();
+  });
+  $('btnClr').addEventListener('click',function(){
+    w.value='';price.value='';mk.value='';fees.value='';calc();
+  });
+  window.__calc=calc;
+  calc();
+})();
+</script>
+</body>
+</html>

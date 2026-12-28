@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مقارنة أسعار المورد</title>
+<style>
+  :root{
+    --bg:#0b0f14; --card:#141b24; --card2:#101720; --line:#22303f;
+    --txt:#eaf2fb; --dim:#93a4b8; --red:#ff453a; --green:#2fd47a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
+    font-family:"Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  .wrap{max-width:1000px;margin:0 auto;padding:34px 28px 70px}
+  .chip{display:inline-block;font-size:22px;color:#9ecbff;background:#12263f;
+    border:1px solid #1d3c5e;border-radius:999px;padding:8px 20px;margin-bottom:18px}
+  h1{font-size:52px;line-height:1.15;margin:0 0 12px;font-weight:800;letter-spacing:-.5px}
+  .sub{font-size:27px;line-height:1.6;color:var(--dim);margin:0 0 30px}
+  .field{margin-bottom:26px}
+  .field label{display:block;font-size:27px;font-weight:700;margin-bottom:10px}
+  .field label span{font-size:22px;font-weight:400;color:var(--dim)}
+  textarea{width:100%;background:var(--card2);color:var(--txt);border:1px solid var(--line);
+    border-radius:16px;padding:18px 20px;font-size:25px;line-height:1.75;font-family:inherit;
+    resize:vertical;outline:none}
+  textarea:focus{border-color:#2f81f7}
+  textarea::placeholder{color:#5d6f83}
+  .row{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:26px}
+  .row label{font-size:27px;font-weight:700}
+  input[type=number]{width:220px;background:var(--card2);color:var(--txt);border:1px solid var(--line);
+    border-radius:14px;padding:16px 18px;font-size:27px;font-family:inherit;outline:none;text-align:center}
+  button{width:100%;border:0;border-radius:18px;padding:26px;font-size:34px;font-weight:800;
+    font-family:inherit;color:#fff;background:#2f81f7;cursor:pointer;transition:transform .06s,filter .15s}
+  button:hover{filter:brightness(1.08)}
+  button:active,button.press{transform:scale(.985);filter:brightness(.82)}
+  .hint{font-size:22px;color:var(--dim);margin-top:12px}
+  #results{margin-top:38px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 18px;text-align:center}
+  .stat .k{font-size:22px;color:var(--dim);margin-bottom:8px}
+  .stat .v{font-size:40px;font-weight:800;line-height:1.1}
+  .stat .v.red{color:var(--red)}
+  .stat .v.green{color:var(--green)}
+  .lead{background:#1a1213;border:1px solid #40201f;border-radius:16px;padding:18px 22px;
+    font-size:26px;margin-bottom:22px}
+  .lead b{color:var(--red)}
+  table{width:100%;border-collapse:collapse;background:var(--card);border-radius:18px;overflow:hidden}
+  th,td{padding:18px 16px;font-size:25px;text-align:right;border-bottom:1px solid var(--line)}
+  th{background:#101a25;color:var(--dim);font-size:22px;font-weight:700}
+  tr:last-child td{border-bottom:0}
+  td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .up{color:var(--red);font-weight:800}
+  .down{color:var(--green);font-weight:800}
+  .flat{color:var(--dim)}
+  .note{font-size:22px;color:var(--dim);line-height:1.7;margin-top:20px}
+  footer{margin-top:40px;font-size:21px;color:#5d6f83;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="chip">أداة مجانية • تشتغل أوفلاين</div>
+  <h1>مقارنة أسعار المورد</h1>
+  <p class="sub">الصق قايمة الشهر اللي فات وقايمة الشهر ده، والأداة تقولك الأصناف اللي زادت والفرق بالجنيه.</p>
+
+  <div class="field">
+    <label>قايمة الشهر اللي فات <span>(صنف - سعر)</span></label>
+    <textarea id="oldList" rows="12">زيت عافية 20 لتر - 850
+سكر 50 كيلو - 1450
+أرز مصري 25 كيلو - 780
+دقيق فاخر 25 كيلو - 620
+شاي العروسة 400 جرام - 210
+نسكافيه 200 جرام - 185
+لبن بودرة 2.5 كيلو - 950
+مكرونة 10 كيلو - 260
+صلصة 12 زجاجة - 340
+سمن 2 كيلو - 430
+ملح 10 كيلو - 90
+مياه 12 زجاجة - 60</textarea>
+  </div>
+
+  <div class="field">
+    <label>قايمة الشهر ده <span>(الصقها زي ما جت من المورد)</span></label>
+    <textarea id="newList" rows="12" placeholder="الصق قايمة الشهر ده هنا..."></textarea>
+  </div>
+
+  <div class="row">
+    <label for="monthly">مشترياتك الشهرية من المورد</label>
+    <input id="monthly" type="number" value="4000" min="0" step="100">
+    <span class="hint">جنيه</span>
+  </div>
+
+  <button id="compareBtn">قارن الأسعار</button>
+  <div class="hint" id="err"></div>
+
+  <div id="results" hidden></div>
+
+  <footer>الأداة بتقارن سعر كل صنف بالاسم. الأصناف اللي نزلت سعرها مش بتتحسب في الزيادة.<br>
+  ملف واحد، مفيش نت ولا تسجيل، وبيشتغل على أي متصفح.</footer>
+</div>
+
+<script>
+const AR = "٠١٢٣٤٥٦٧٨٩";
+function toLatin(s){ return s.replace(/[٠-٩]/g, d => String(AR.indexOf(d))); }
+function normName(s){ return s.replace(/\s+/g," ").replace(/[إأآا]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").trim().toLowerCase(); }
+function fmt(n){ return n.toLocaleString("en-US"); }
+
+function parseList(txt){
+  const map = new Map();
+  toLatin(txt).split(/\r?\n/).forEach(raw => {
+    const line = raw.trim();
+    if(!line) return;
+    const m = line.match(/^(.*?)[\s\-–—:|،,=]*?\s*([0-9][0-9,]*(?:\.[0-9]+)?)\s*(?:جنيه|ج\.م|egp)?\s*$/i);
+    if(!m) return;
+    const price = parseFloat(m[2].replace(/,/g,""));
+    const name = m[1].replace(/[\s\-–—:|،,=]+$/,"").trim();
+    if(!name || !isFinite(price)) return;
+    map.set(normName(name), {name, price});
+  });
+  return map;
+}
+
+function compare(){
+  const oldMap = parseList(document.getElementById("oldList").value);
+  const newMap = parseList(document.getElementById("newList").value);
+  const monthly = parseFloat(toLatin(document.getElementById("monthly").value)) || 0;
+  const err = document.getElementById("err");
+  const box = document.getElementById("results");
+  err.textContent = "";
+
+  if(oldMap.size === 0 || newMap.size === 0){
+    box.hidden = true;
+    err.textContent = "محتاج قايمتين. كل سطر: اسم الصنف - السعر.";
+    return;
+  }
+
+  const rows = [];
+  newMap.forEach((item, key) => {
+    const before = oldMap.get(key);
+    if(!before) { rows.push({name:item.name, before:null, after:item.price, diff:null}); return; }
+    rows.push({name:item.name, before:before.price, after:item.price, diff:item.price - before.price});
+  });
+
+  rows.sort((a,b) => (b.diff ?? 0) - (a.diff ?? 0));
+
+  const ups = rows.filter(r => r.diff !== null && r.diff > 0);
+  const downs = rows.filter(r => r.diff !== null && r.diff < 0);
+  const flats = rows.filter(r => r.diff === 0);
+  const meanPct = ups.length ? ups.reduce((s,r) => s + (r.diff / r.before), 0) / ups.length : 0;
+  const monthlyUp = Math.round(monthly * meanPct);
+  const biggest = ups[0];
+
+  const rowsHtml = rows.map(r => {
+    if(r.before === null){
+      return `<tr><td>${r.name}</td><td class="num flat">جديد</td><td class="num">${fmt(r.after)}</td><td class="num flat">—</td></tr>`;
+    }
+    const cls = r.diff > 0 ? "up" : (r.diff < 0 ? "down" : "flat");
+    const sign = r.diff > 0 ? "+" : (r.diff < 0 ? "−" : "");
+    const diffTxt = r.diff === 0 ? "0" : sign + fmt(Math.abs(r.diff));
+    return `<tr><td>${r.name}</td><td class="num">${fmt(r.before)}</td><td class="num">${fmt(r.after)}</td><td class="num ${cls}"><span dir="ltr">${diffTxt}</span></td></tr>`;
+  }).join("");
+
+  box.hidden = false;
+  box.innerHTML = `
+    <div class="stats">
+      <div class="stat"><div class="k">أصناف زادت</div><div class="v red">${ups.length}</div></div>
+      <div class="stat"><div class="k">زيادة الشهر</div><div class="v red">${fmt(monthlyUp)} جنيه</div></div>
+      <div class="stat"><div class="k">نسبة الزيادة</div><div class="v red">${(meanPct*100).toFixed(1)}%</div></div>
+    </div>
+    ${biggest ? `<div class="lead">أكبر زيادة: <b>${biggest.name}</b> — ${fmt(biggest.diff)} جنيه (من ${fmt(biggest.before)} لـ ${fmt(biggest.after)})</div>` : ``}
+    <table>
+      <thead><tr><th>الصنف</th><th>قبل</th><th>بعد</th><th>الفرق</th></tr></thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+    <div class="note">${ups.length} صنف زاد، ${downs.length} نزل، ${flats.length} زي ما هو. الأرقام بالجنيه.</div>`;
+}
+
+document.getElementById("compareBtn").addEventListener("click", compare);
+</script>
+</body>
+</html>
