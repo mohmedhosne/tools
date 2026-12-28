@@ -61,12 +61,25 @@
   }
   ul.tools li{
     border-bottom:1px solid var(--line);
-    padding:12px 0;
+    padding:14px 0;
   }
   ul.tools li:last-child{border-bottom:0}
   ul.tools li.empty{
     color:var(--muted);
     font-size:15px;
+  }
+  ul.tools li a{
+    color:var(--text);
+    font-size:17px;
+    font-weight:700;
+    text-decoration:none;
+    display:block;
+  }
+  ul.tools li a:hover{color:var(--accent)}
+  ul.tools li .desc{
+    color:var(--muted);
+    font-size:14px;
+    margin:5px 0 0;
   }
   footer{
     color:var(--muted);
@@ -87,7 +100,10 @@
   <section class="panel">
     <h2>الأدوات</h2>
     <ul class="tools" id="tools">
-      <li class="empty">مفيش أدوات هنا لسه — أول أداة هتتضاف قريب.</li>
+      <li>
+        <a href="google-maps-checklist.html">تشيك ليست بروفايل المحل على Google Maps — ١٥ بند</a>
+        <p class="desc">افتحها على الموبايل وامشي بالترتيب: كل بند إيه هو، ليه مهم، وإزاي يتعمل في خطوة واحدة. الشيك بيتحفظ على جهازك، والصفحة بتشتغل من غير إنترنت بعد التحميل.</p>
+      </li>
     </ul>
   </section>
 
