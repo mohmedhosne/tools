@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A0E13">
+<title>أقل سعر بيع آمن — احسب تكلفتك الحقيقية</title>
+<style>
+  :root{
+    --bg:#0A0E13; --bg2:#0E141C; --card:#121A24; --line:#1E2A38;
+    --txt:#E9EFF7; --mut:#8FA3B8;
+    --green:#2FD673; --red:#FF5C5C; --amber:#FFB020; --blue:#4C8DFF;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(900px 500px at 100% 0%, rgba(76,141,255,.12), transparent 60%),
+      radial-gradient(700px 400px at 0% 100%, rgba(47,214,115,.08), transparent 60%),
+      var(--bg);
+    color:var(--txt);
+    font-family:"Segoe UI",Tahoma,"Noto Sans Arabic","Helvetica Neue",Arial,sans-serif;
+    min-height:100dvh;
+    padding:12px 12px calc(14px + env(safe-area-inset-bottom));
+    font-variant-numeric:tabular-nums;
+  }
+  .wrap{max-width:520px;margin:0 auto}
+  .chip{
+    display:inline-flex;align-items:center;gap:6px;vertical-align:middle;
+    font-size:11px;font-weight:700;letter-spacing:.2px;
+    color:var(--green);background:rgba(47,214,115,.10);
+    border:1px solid rgba(47,214,115,.28);border-radius:999px;padding:4px 10px;
+  }
+  h1{font-size:21px;line-height:1.3;margin:8px 0 4px;font-weight:800}
+  .sub{color:var(--mut);font-size:12px;line-height:1.55;margin:0 0 10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .field{min-width:0}
+  label{display:block;font-size:12px;font-weight:700;color:#C9D6E4;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .inp{
+    display:flex;align-items:center;gap:5px;
+    background:var(--bg2);border:1px solid var(--line);border-radius:10px;
+    padding:0 10px;
+  }
+  .inp:focus-within{border-color:var(--blue)}
+  input{
+    flex:1;min-width:0;width:100%;background:transparent;border:0;outline:0;color:var(--txt);
+    font-family:inherit;font-size:19px;font-weight:800;padding:9px 0;
+    font-variant-numeric:tabular-nums;
+  }
+  input::placeholder{color:#44526233;color:#455364;font-weight:600;font-size:15px}
+  .unit{font-size:11px;color:var(--mut);font-weight:700;white-space:nowrap}
+  .hint{font-size:10.5px;color:#6B7C8F;line-height:1.45;margin-top:6px}
+  .result{
+    background:linear-gradient(180deg,#141E2A,#0F1620);
+    border:1px solid var(--line);border-radius:16px;padding:13px;margin-bottom:10px;
+  }
+  .mini{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+  .mini .box{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+  .mini .k{font-size:10.5px;color:var(--mut);font-weight:700;margin-bottom:3px}
+  .mini .v{font-size:16px;font-weight:800}
+  .bigk{font-size:12px;color:var(--mut);font-weight:700;margin-bottom:1px}
+  .bigv{font-size:40px;line-height:1.1;font-weight:900;color:var(--green);letter-spacing:-.5px}
+  .bigv span{font-size:15px;font-weight:800;color:var(--mut);margin-inline-start:7px}
+  .status{margin-top:10px;border-radius:10px;padding:9px 11px;font-size:12.5px;font-weight:700;line-height:1.6;border:1px solid transparent}
+  .status.red{background:rgba(255,92,92,.10);border-color:rgba(255,92,92,.35);color:#FFB3B3}
+  .status.amber{background:rgba(255,176,32,.10);border-color:rgba(255,176,32,.35);color:#FFD48A}
+  .status.green{background:rgba(47,214,115,.10);border-color:rgba(47,214,115,.32);color:#9BE9BD}
+  .status.gray{background:rgba(143,163,184,.08);border-color:rgba(143,163,184,.25);color:#A9BACB}
+  .status b{color:#fff}
+  .note{font-size:11px;color:#6B7C8F;line-height:1.6;margin:2px 2px 0}
+  .foot{text-align:center;font-size:10.5px;color:#4E5D6D;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="chip">أداة مجانية</div>
+  <h1>أقل سعر بيع آمن</h1>
+  <p class="sub">سعر الشراء + نصيب القطعة من مصاريف المحل = تكلفتك الحقيقية. الرقم اللي تحت ده هو الأرضية اللي تحتها بتخسر.</p>
+
+  <div class="card">
+    <div class="grid">
+      <div class="field">
+        <label for="cost">سعر شراء القطعة</label>
+        <div class="inp"><input id="cost" type="text" inputmode="decimal" autocomplete="off" placeholder="0"><span class="unit">جنيه</span></div>
+      </div>
+      <div class="field">
+        <label for="units">عدد القطع في الشهر</label>
+        <div class="inp"><input id="units" type="text" inputmode="decimal" autocomplete="off" placeholder="0"><span class="unit">قطعة</span></div>
+      </div>
+      <div class="field">
+        <label for="overhead">مصاريف المحل في الشهر</label>
+        <div class="inp"><input id="overhead" type="text" inputmode="decimal" autocomplete="off" placeholder="0"><span class="unit">جنيه</span></div>
+      </div>
+      <div class="field">
+        <label for="margin">نسبة الربح اللي عايزها</label>
+        <div class="inp"><input id="margin" type="text" inputmode="decimal" autocomplete="off" placeholder="20"><span class="unit">%</span></div>
+      </div>
+      <div class="field">
+        <label for="price">سعر البيع الحالي</label>
+        <div class="inp"><input id="price" type="text" inputmode="decimal" autocomplete="off" placeholder="اختياري"><span class="unit">جنيه</span></div>
+      </div>
+      <div class="field">
+        <label for="rival">سعر المنافس</label>
+        <div class="inp"><input id="rival" type="text" inputmode="decimal" autocomplete="off" placeholder="اختياري"><span class="unit">جنيه</span></div>
+      </div>
+    </div>
+    <div class="hint">المصاريف: إيجار + كهربا + مياه + مرتبات + نت + مواصلات.</div>
+  </div>
+
+  <div class="result">
+    <div class="mini">
+      <div class="box"><div class="k">نصيب القطعة من المصاريف</div><div class="v" id="perUnit">—</div></div>
+      <div class="box"><div class="k">التكلفة الحقيقية للقطعة</div><div class="v" id="realCost">—</div></div>
+    </div>
+    <div class="bigk">أقل سعر بيع آمن</div>
+    <div class="bigv" id="floor">—<span>جنيه</span></div>
+    <div class="status gray" id="status">دخّل سعر الشراء ومصاريف الشهر وعدد القطع.</div>
+  </div>
+
+  <p class="note">الحساب على أساس إنك بتبيع نفس عدد القطع. لو رفعت السعر ومبيعتش نفس الكمية، غيّر «عدد القطع» وشوف الرقم — ده اللي هيوريك السعر اللي يغطي مصاريفك فعلًا.</p>
+  <div class="foot">حل مشاكل · أداة مجانية</div>
+</div>
+
+<script>
+(function(){
+  var ids = ['cost','overhead','units','margin','price','rival'];
+  var el = {};
+  ids.forEach(function(id){ el[id] = document.getElementById(id); });
+
+  function num(id){
+    var v = el[id].value;
+    if (v === '' || v === null) return null;
+    var n = parseFloat(String(v).replace(/,/g,'').replace(/[^\d.\-]/g,''));
+    return isFinite(n) ? n : null;
+  }
+  function money(n){
+    var r = Math.round(n);
+    return r.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function set(id, txt){ document.getElementById(id).textContent = txt; }
+
+  function update(){
+    var cost = num('cost'), overhead = num('overhead'), units = num('units');
+    var margin = num('margin');
+    var price = num('price'), rival = num('rival');
+    var statusEl = document.getElementById('status');
+
+    if (cost === null || overhead === null || units === null || units <= 0){
+      set('perUnit','—'); set('realCost','—');
+      document.getElementById('floor').innerHTML = '—<span>جنيه</span>';
+      statusEl.className = 'status gray';
+      statusEl.textContent = 'دخّل سعر الشراء ومصاريف الشهر وعدد القطع.';
+      return;
+    }
+    if (margin === null) margin = 20;
+
+    var perUnit = overhead / units;
+    var realCost = cost + perUnit;
+    var floor = realCost * (1 + margin / 100);
+    var floorRounded = Math.ceil(floor);
+
+    set('perUnit', money(perUnit) + ' جنيه');
+    set('realCost', money(realCost) + ' جنيه');
+    document.getElementById('floor').innerHTML = money(floorRounded) + '<span>جنيه</span>';
+
+    var msg = '', cls = 'gray';
+    if (price !== null && price > 0){
+      var diff = price - realCost;
+      var monthDiff = diff * units;
+      if (diff < 0){
+        cls = 'red';
+        msg = 'السعر ده تحت تكلفتك الحقيقية. بتخسر <b>' + money(Math.abs(diff)) + ' جنيه</b> في كل قطعة، يعني <b>' + money(Math.abs(monthDiff)) + ' جنيه</b> في الشهر على ' + money(units) + ' قطعة.';
+      } else if (price < floorRounded){
+        cls = 'amber';
+        msg = 'السعر ده بيغطي تكلفتك، بس مكسبك <b>' + money(diff) + ' جنيه</b> للقطعة — أقل من الـ' + money(margin) + '٪ اللي عايزها. أرضيتك <b>' + money(floorRounded) + ' جنيه</b>.';
+      } else {
+        cls = 'green';
+        msg = 'تمام — سعرك فوق الأرضية. مكسبك <b>' + money(diff) + ' جنيه</b> للقطعة، يعني <b>' + money(monthDiff) + ' جنيه</b> في الشهر.';
+      }
+    } else {
+      cls = 'gray';
+      msg = 'أقل سعر تقدر تبيع بيه من غير ما تخسر هو <b>' + money(floorRounded) + ' جنيه</b>. دخّل سعرك الحالي عشان تعرف انت فوقه ولا تحته.';
+    }
+
+    if (rival !== null && rival > 0 && rival < floorRounded){
+      var gap = floorRounded - rival;
+      msg += ' منافسك بيبيع بـ<b>' + money(rival) + ' جنيه</b> — أقل من أرضيتك بـ<b>' + money(gap) + ' جنيه</b>. متقلّدش سعره: يا تقلّل تكلفتك، يا تبيع حاجة تفرق.';
+      if (cls === 'green') cls = 'amber';
+    }
+
+    statusEl.className = 'status ' + cls;
+    statusEl.innerHTML = msg;
+  }
+
+  ids.forEach(function(id){ el[id].addEventListener('input', update); });
+  update();
+})();
+</script>
+</body>
+</html>
