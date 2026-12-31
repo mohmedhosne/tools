@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A0E13">
+<title>صافي اللي بيوصلك — حاسبة عمولة المنصة والسحب</title>
+<style>
+  :root{
+    --bg:#0A0E13; --bg2:#0E141C; --card:#121A24; --line:#1E2A38;
+    --txt:#E9EFF7; --mut:#8FA3B8;
+    --green:#2FD673; --red:#FF5C5C; --amber:#FFB020; --blue:#4C8DFF;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(900px 500px at 100% 0%, rgba(76,141,255,.12), transparent 60%),
+      radial-gradient(700px 400px at 0% 100%, rgba(47,214,115,.08), transparent 60%),
+      var(--bg);
+    color:var(--txt);
+    font-family:"Segoe UI",Tahoma,"Noto Sans Arabic","Helvetica Neue",Arial,sans-serif;
+    min-height:100dvh;
+    padding:12px 12px calc(8px + env(safe-area-inset-bottom));
+    font-variant-numeric:tabular-nums;
+  }
+  .wrap{max-width:520px;margin:0 auto}
+  .chip{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:12.5px;font-weight:700;
+    color:var(--green);background:rgba(47,214,115,.12);
+    border:1px solid rgba(47,214,115,.35);border-radius:999px;
+    padding:4px 11px;margin-bottom:7px;
+  }
+  .chip i{width:6px;height:6px;border-radius:50%;background:var(--green);display:block}
+  h1{font-size:24px;font-weight:800;margin:0 0 3px;letter-spacing:-.3px}
+  .lead{color:var(--mut);font-size:12.5px;line-height:1.5;margin:0 0 9px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 12px}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid rgba(30,42,56,.7)}
+  .row:last-child{border-bottom:0}
+  .row label{font-size:14px;font-weight:600;color:#C6D3E2}
+  .row input{
+    width:112px;text-align:center;font-size:17.5px;font-weight:800;
+    color:#fff;background:#0C141D;border:1px solid #24344A;border-radius:10px;
+    padding:6px 6px;font-family:inherit;font-variant-numeric:tabular-nums;
+  }
+  .row input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(76,141,255,.25)}
+  .hero{
+    margin-top:8px;background:linear-gradient(180deg,#101B26,#0D1620);
+    border:1px solid #22374A;border-radius:16px;padding:9px;text-align:center;
+  }
+  .hero-label{font-size:13px;font-weight:700;color:var(--mut)}
+  .hero-num{font-size:50px;font-weight:900;line-height:1.05;letter-spacing:-2px;margin-top:2px}
+  .hero-num .cur{font-size:18px;font-weight:800;color:var(--mut);margin-right:6px;letter-spacing:0}
+  .hero-egp{font-size:15px;font-weight:700;color:#9FB2C6;margin-top:2px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+  .mini{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 5px;text-align:center}
+  .mini .k{font-size:11px;font-weight:700;color:var(--mut);line-height:1.4}
+  .mini .v{font-size:16.5px;font-weight:900;margin-top:2px}
+  .mini.warn{border-color:rgba(255,176,32,.35);background:rgba(255,176,32,.07)}
+  .mini.warn .v{color:var(--amber)}
+  .mini.good{border-color:rgba(47,214,115,.3);background:rgba(47,214,115,.06)}
+  .mini.good .v{color:var(--green)}
+  .breakdown{margin-top:8px}
+  .brow{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(30,42,56,.7);font-size:13.5px;color:#B9C7D6}
+  .brow:last-child{border-bottom:0}
+  .brow b{font-size:14.5px;color:#fff;font-weight:800;unicode-bidi:isolate}
+  .brow.total{border-top:1px solid #24344A;margin-top:2px;padding-top:9px}
+  .brow.total span{font-weight:800;color:#fff}
+  .red{color:var(--red)!important}
+  .green{color:var(--green)!important}
+  .note{color:#6F8296;font-size:11px;line-height:1.45;margin:6px 2px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="chip"><i></i>أداة مجانية — بتشتغل من غير إنترنت</div>
+  <h1>صافي اللي بيوصلك</h1>
+  <p class="lead">اكتب أرقامك، وشوف اللي بيوصل إيدك فعلاً — في المشروع والشهر والسنة.</p>
+
+  <section class="card">
+    <div class="row"><label for="amount">مبلغ العميل (دولار)</label><input id="amount" type="number" inputmode="decimal" step="0.5" min="0" value="50"></div>
+    <div class="row"><label for="platform">عمولة المنصة %</label><input id="platform" type="number" inputmode="decimal" step="0.5" min="0" max="95" value="20"></div>
+    <div class="row"><label for="withdraw">عمولة السحب %</label><input id="withdraw" type="number" inputmode="decimal" step="0.5" min="0" max="50" value="7.5"></div>
+    <div class="row"><label for="projects">عدد المشاريع في الشهر</label><input id="projects" type="number" inputmode="numeric" step="1" min="0" value="4"></div>
+    <div class="row"><label for="rate">سعر الدولار النهاردة (جنيه)</label><input id="rate" type="number" inputmode="decimal" step="0.1" min="0" value="53.5"></div>
+  </section>
+
+  <section class="hero">
+    <div class="hero-label">الصافي في إيدك من المشروع</div>
+    <div class="hero-num"><span id="net">37</span><span class="cur">دولار</span></div>
+    <div class="hero-egp">≈ <span id="netEgp">1,980</span> جنيه</div>
+  </section>
+
+  <div class="grid3">
+    <div class="mini good"><div class="k">في الشهر</div><div class="v"><span id="monthUsd">148</span> $</div></div>
+    <div class="mini good"><div class="k">في السنة</div><div class="v"><span id="yearUsd">1,776</span> $</div></div>
+    <div class="mini warn"><div class="k">بيروح عمولات في السنة</div><div class="v"><span id="feesYear">624</span> $</div></div>
+  </div>
+
+  <section class="card breakdown">
+    <div class="brow"><span>العميل بيدفع</span><b dir="ltr" id="bAmount">50.00</b></div>
+    <div class="brow"><span>عمولة المنصة (<span dir="ltr" id="bPct">20</span>%)</span><b dir="ltr" class="red" id="bPlatform">−10.00</b></div>
+    <div class="brow"><span>عمولة السحب (<span dir="ltr" id="bWpct">7.5</span>%)</span><b dir="ltr" class="red" id="bWithdraw">−3.00</b></div>
+    <div class="brow total"><span>الصافي للمشروع</span><b dir="ltr" class="green" id="bNet">37.00</b></div>
+    <div class="brow"><span>الصافي في السنة بالجنيه</span><b dir="ltr" id="bYearEgp">95,016</b></div>
+  </section>
+
+  <p class="note">الأرقام بتتحدّث وانت بتكتب — عدّل سعر الدولار ونسب العمولة.</p>
+</div>
+<script>
+(function(){
+  var ids = ['amount','platform','withdraw','projects','rate'];
+  function $(id){ return document.getElementById(id); }
+  function num(id){ var v = parseFloat($(id).value); return isFinite(v) && v >= 0 ? v : 0; }
+  function fmtShort(n){
+    if (!isFinite(n)) n = 0;
+    return n.toLocaleString('en-US', {maximumFractionDigits: 2});
+  }
+  function fmt(n, d){
+    if (!isFinite(n)) n = 0;
+    if (d === undefined) d = Number.isInteger(n) ? 0 : 2;
+    return n.toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d});
+  }
+  function calc(){
+    var amount = num('amount');
+    var p = Math.min(num('platform'), 95);
+    var w = Math.min(num('withdraw'), 50);
+    var proj = num('projects');
+    var rate = num('rate');
+
+    var feeP = amount * p / 100;
+    var afterP = amount - feeP;
+    var feeW = afterP * w / 100;
+    var net = afterP - feeW;
+
+    var month = net * proj;
+    var year = month * 12;
+    var feesYear = (amount - net) * proj * 12;
+
+    $('net').textContent = fmt(net);
+    $('netEgp').textContent = fmt(net * rate);
+    $('monthUsd').textContent = fmt(month);
+    $('yearUsd').textContent = fmt(year);
+    $('feesYear').textContent = fmt(feesYear);
+    $('bAmount').textContent = fmt(amount, 2);
+    $('bPct').textContent = fmtShort(p);
+    $('bPlatform').textContent = '−' + fmt(feeP, 2);
+    $('bWpct').textContent = fmtShort(w);
+    $('bWithdraw').textContent = '−' + fmt(feeW, 2);
+    $('bNet').textContent = fmt(net, 2);
+    $('bYearEgp').textContent = fmt(year * rate);
+  }
+  ids.forEach(function(id){
+    var el = $(id);
+    el.addEventListener('input', calc);
+    el.addEventListener('change', calc);
+  });
+  calc();
+  window.calcNet = calc;
+})();
+</script>
+</body>
+</html>
